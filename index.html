@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Actividad Pseudoplasticos</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: linear-gradient(to bottom, #7aa1b9, #a8c1d7);
+        margin: 0;
+        padding: 0;
+    }
+
+    h1, h2 {
+        text-align: center;
+        font-family: 'Georgia', serif;
+        color: #ffffff;
+        margin: 20px 0;
+    }
+
+    .section {
+        background-color: #f1f8fa;
+        border-radius: 10px;
+        padding: 25px 30px;
+        margin: 30px auto;
+        max-width: 700px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        text-align: center;
+        border: 1px solid #5a8c9f;
+    }
+
+    button {
+        background-color: #5a8c9f;
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 8px;
+        cursor: pointer;
+        margin-top: 15px;
+        font-weight: bold;
+        font-size: 16px;
+    }
+
+    button:hover {
+        background-color: #417288;
+    }
+
+    input[type="radio"] {
+        margin-right: 10px;
+        cursor: pointer;
+    }
+
+    #letterInput {
+        width: 35px;
+        text-align: center;
+        font-size: 18px;
+        margin-right: 10px;
+    }
+
+    p, ul {
+        line-height: 1.6em;
+        font-size: 16px;
+        color: #023a50;
+    }
+
+    ul {
+        text-align: left;
+        display: inline-block;
+        margin-top: 10px;
+    }
+</style>
+</head>
+<body>
+
+<h1>Actividad Pseudoplasticos</h1>
+
+<!-- INICIO -->
+<div id="inicio" class="section">
+    <p>Bienvenido a la actividad interactiva. Aprenderás sobre los fluidos pseudoplasticos.</p>
+    <button onclick="startQuiz()">Empezar Quiz</button>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz" class="section" style="display:none;">
+    <p id="questionText"></p>
+    <form id="quizForm">
+        <input type="radio" name="answer" id="a" value="a"> <span id="textA"></span><br>
+        <input type="radio" name="answer" id="b" value="b"> <span id="textB"></span><br>
+        <input type="radio" name="answer" id="c" value="c"> <span id="textC"></span><br><br>
+        <button type="button" onclick="submitAnswer()">Siguiente</button>
+    </form>
+</div>
+
+<!-- RESULTADO DEL QUIZ -->
+<div id="quizResult" class="section" style="display:none;">
+    <h2>Resultados del Quiz</h2>
+    <p id="resultText"></p>
+    <ul id="detailList"></ul>
+    <button onclick="startHangman()">Ir al Ahorcado</button>
+</div>
+
+<!-- AHORCADO -->
+<div id="ahorcado" class="section" style="display:none;">
+    <h2>Ahorcado Interactivo</h2>
+    <p>Palabra a adivinar sobre el tema:</p>
+    <p id="wordDisplay"></p>
+    <p>Letras usadas: <span id="lettersUsed"></span></p>
+    <p>Errores: <span id="errors">0</span> / 6</p>
+    <input type="text" id="letterInput" maxlength="1">
+    <button onclick="guessLetter()">Probar letra</button>
+    <p id="hangmanResult"></p>
+</div>
+
+<script>
+// ------------------ DATOS DEL QUIZ ------------------
+const quizQuestions = [
+    {
+        question: "¿Qué caracteriza principal tiene los pseudoplasticos?",
+        a: "su viscosidad aumenta cuando aumenta la velocidad de corte",
+        b: "Su viscosidad disminuye cuando aumenta la velocidad de corte",
+        c: "su viscosidad permanece constante",
+        correct: "b"
+    },
+     {
+        question: "¿Qué ocurre con la resistencia al flujo de un fluido pseudoplastico cuando aumenta la velocidad de deformacion?",
+        a: "Aumenta",
+        b: "Disminuye",
+        c: "Permanece igual",
+        correct: "b"
+    },
+     {
+        question: "¿Cuando aumenta el esfuerzo cortante en un fluido pseudoplastico?",
+        a: "La viscosidad aumenta",
+        b: "La viscosidad disminuye",
+        c: "La viscosidad no cambia",
+        correct: "b"
+    },
+    {
+        question: "¿Como se conoce tambien a los fluidos pseudoplasticos?",
+        a: "Fluidos adelgazantes",
+        b: "Fluidos newtonianos",
+        c: "Fluidos ideales",
+        correct: "a"
+    },
+    {
+        question: "Cual de los siguientes es un ejemplo comun de fluido pseudoplastico",
+        a: "Mercurio",
+        b: "catsup",
+        c: "Agua",
+        correct: "b"
+    }
+    
+];
+
+let currentQuestion = 0;
+let score = 0;
+let resultsDetail = [];
+
+// ------------------ FUNCIONES DEL QUIZ ------------------
+function startQuiz() {
+    document.getElementById('inicio').style.display = 'none';
+    document.getElementById('quiz').style.display = 'block';
+    showQuestion();
+}
+
+function showQuestion() {
+    const q = quizQuestions[currentQuestion];
+    document.getElementById('questionText').innerText = q.question;
+    document.getElementById('textA').innerText = q.a;
+    document.getElementById('textB').innerText = q.b;
+    document.getElementById('textC').innerText = q.c;
+    const radios = document.getElementsByName('answer');
+    for (let r of radios) r.checked = false;
+}
+
+function submitAnswer() {
+    const radios = document.getElementsByName('answer');
+    let selected = '';
+    for (let r of radios) {
+        if (r.checked) selected = r.value;
+    }
+    if (selected === '') {
+        alert('Selecciona una respuesta antes de continuar.');
+        return;
+    }
+
+    const correct = quizQuestions[currentQuestion].correct;
+    if (selected === correct) {
+        score++;
+        resultsDetail.push({q: quizQuestions[currentQuestion].question, result: '✅ Correcta'});
+    } else {
+        resultsDetail.push({q: quizQuestions[currentQuestion].question, result: '❌ Incorrecta. Respuesta correcta: ' + correct});
+    }
+
+    currentQuestion++;
+    if (currentQuestion < quizQuestions.length) {
+        showQuestion();
+    } else {
+        document.getElementById('quiz').style.display = 'none';
+        document.getElementById('quizResult').style.display = 'block';
+        document.getElementById('resultText').innerText = "Terminaste el quiz. Acertaste " + score + " de " + quizQuestions.length + " preguntas.";
+        const ul = document.getElementById('detailList');
+        ul.innerHTML = '';
+        resultsDetail.forEach(item => {
+            const li = document.createElement('li');
+            li.innerText = item.q + ' → ' + item.result;
+            ul.appendChild(li);
+        });
+    }
+}
+
+// ------------------ AHORCADO ------------------
+const words = ['VISCOSIDAD','REOLOGIA','ADELGAZAMIENTO','DEFORMACION'];
+let selectedWord = words[Math.floor(Math.random()*words.length)];
+let displayWord = selectedWord.replace(/./g,'_ ');
+let usedLetters = [];
+let errors = 0;
+
+function startHangman() {
+    document.getElementById('quizResult').style.display = 'none';
+    document.getElementById('ahorcado').style.display = 'block';
+    document.getElementById('wordDisplay').innerText = displayWord;
+    document.getElementById('lettersUsed').innerText = '';
+    document.getElementById('errors').innerText = '0';
+    document.getElementById('hangmanResult').innerText = '';
+}
+
+function guessLetter() {
+    let input = document.getElementById('letterInput').value.toUpperCase();
+    document.getElementById('letterInput').value = '';
+    if (!input || usedLetters.includes(input)) return;
+    usedLetters.push(input);
+
+    if (selectedWord.includes(input)) {
+        let temp = '';
+        for (let i=0;i<selectedWord.length;i++){
+            temp += (selectedWord[i] === input || displayWord[2*i] !== '_') ? selectedWord[i] + ' ' : '_ ';
+        }
+        displayWord = temp;
+        document.getElementById('wordDisplay').innerText = displayWord;
+    } else {
+        errors++;
+        document.getElementById('errors').innerText = errors;
+    }
+    document.getElementById('lettersUsed').innerText = usedLetters.join(', ');
+
+    if (!displayWord.includes('_')) {
+        document.getElementById('hangmanResult').innerText = '¡Ganaste! 🎉';
+    } else if (errors >= 6) {
+        document.getElementById('hangmanResult').innerText = 'Perdiste 😢 La palabra era: ' + selectedWord;
+    }
+}
+</script>
+
+</body>
+</html>
